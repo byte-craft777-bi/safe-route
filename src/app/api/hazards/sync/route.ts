@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isRoadRelevantRss } from "@/lib/saferoute-hygiene";
 
 type ExternalRow = {
  external_url: string;
@@ -106,9 +107,25 @@ export async function POST() {
  }
  }
 
- if (rows.length === 0) {
- return NextResponse.json({ ok: true, source: usedSource, synced: 0, gdeltFallback: gdeltError });
- }
+  const filteredRows = rows.filter((row) =>
+    isRoadRelevantRss({
+      title: row.title,
+      link: row.external_url,
+      pubDate: row.published_at ?? undefined,
+      source: row.source,
+    })
+  );
+
+  if (filteredRows.length === 0) {
+    return NextResponse.json({
+      ok: true,
+      source: usedSource,
+      synced: 0,
+      fetched: rows.length,
+      filteredOut: rows.length,
+      gdeltFallback: gdeltError,
+    });
+  }
 
  const supabase = createClient(url, serviceKey, {
  auth: { persistSession: false, autoRefreshToken: false },
@@ -116,7 +133,7 @@ export async function POST() {
 
  const { error } = await supabase
  .from("external_hazard_reports")
- .upsert(rows, { onConflict: "external_url", ignoreDuplicates: true });
+ .upsert(filteredRows, { onConflict: "external_url", ignoreDuplicates: true });
 
  if (error) {
  return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
@@ -125,7 +142,8 @@ export async function POST() {
  return NextResponse.json({
  ok: true,
  source: usedSource,
- synced: rows.length,
+ synced: filteredRows.length, fetched: rows.length,
  gdeltFallback: gdeltError,
  });
 }
+
