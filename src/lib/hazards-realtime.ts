@@ -1,4 +1,5 @@
-﻿import { isRoadRelevantRss } from "@/lib/saferoute-hygiene";
+﻿import { getExpiresAtIso } from "@/lib/saferoute-policy";
+import { isRoadRelevantRss } from "@/lib/saferoute-hygiene";
 import { createClient } from "@supabase/supabase-js";
 import type { Hazard } from "./safety";
 
@@ -58,6 +59,7 @@ export async function publishHazard(
  const { data, error } = await (supabase as any)
  .from("hazards")
  .insert({
+      expires_at: getExpiresAtIso(input.type ?? "Traffic"),
  title: input.title,
  type: input.type,
  severity: input.severity,
@@ -175,3 +177,5 @@ export async function fetchExternalReports(): Promise<ExternalHazardReport[]> {
  if (error || !data) return ([]).filter((r: { title?: string; external_url?: string; published_at?: string | null; source?: string }) => isRoadRelevantRss({ title: r.title ?? "", link: r.external_url ?? "", pubDate: r.published_at ?? undefined, source: r.source }));
  return data as ExternalHazardReport[];
 }
+
+
