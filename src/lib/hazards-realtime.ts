@@ -1,3 +1,4 @@
+﻿import { isRoadRelevantRss } from "@/lib/saferoute-hygiene";
 import { createClient } from "@supabase/supabase-js";
 import type { Hazard } from "./safety";
 
@@ -171,6 +172,6 @@ export async function fetchExternalReports(): Promise<ExternalHazardReport[]> {
  .order("created_at", { ascending: false })
  .limit(25);
 
- if (error || !data) return [];
+ if (error || !data) return ([]).filter((r: { title?: string; external_url?: string; published_at?: string | null; source?: string }) => isRoadRelevantRss({ title: r.title ?? "", link: r.external_url ?? "", pubDate: r.published_at ?? undefined, source: r.source }));
  return data as ExternalHazardReport[];
 }

@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import { LocationPickerBar } from "@/components/LocationPickerBar";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -196,7 +197,15 @@ export default function CommunityPage() {
  <option value={4}>Severity 4</option>
  <option value={5}>Severity 5</option>
  </select>
- <input required value={lat} onChange={(e) => setLat(e.target.value)} placeholder="Latitude (e.g. 6.335)" className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
+ <LocationPickerBar
+  lat={lat}
+  lng={lng}
+  onChangeCoords={(nextLat, nextLng) => {
+    setLat(nextLat);
+    setLng(nextLng);
+  }}
+/>
+<input required value={lat} onChange={(e) => setLat(e.target.value)} placeholder="Latitude (e.g. 6.335)" className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
  <input required value={lng} onChange={(e) => setLng(e.target.value)} placeholder="Longitude (e.g. 5.603)" className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
  <button
  type="submit"
@@ -358,3 +367,4 @@ export default function CommunityPage() {
  </div>
  );
 }
+
